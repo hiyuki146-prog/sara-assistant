@@ -2,48 +2,79 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sara AI</title>
+  <title>Sara AI HUD</title>
   <style>
-    body{margin:0;font-family:sans-serif;background:#09070d;color:#fff;padding:16px}
-    .card{max-width:540px;margin:auto;background:#17121f;border:1px solid #2b2038;border-radius:22px;padding:18px}
-    .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-    button.pill{border:0;padding:8px 13px;border-radius:999px;background:#261d34;color:#fff;font-size:13px}
-    button.pill.active{background:#e146a8}
-    input,textarea,select{width:100%;box-sizing:border-box;background:#0e0b14;color:#fff;border:1px solid #322742;border-radius:12px;padding:10px;margin-top:8px}
-    .btn{width:100%;margin-top:10px;padding:12px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff3b9a,#c94bff);color:#fff;font-size:15px;font-weight:600}
-    .btn-sec{width:100%;margin-top:8px;padding:10px;border:1px solid #322742;border-radius:12px;background:#120e19;color:#e6d9f5;font-size:13px}
-    .log{margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.45;background:#100c17;padding:12px;border-radius:12px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;color:#eef6ff;background:#050816;min-height:100vh;padding:14px;overflow-x:hidden}
+    .hud-bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 18%,rgba(124,92,255,.26),transparent 45%),radial-gradient(circle at 80% 75%,rgba(255,94,179,.16),transparent 42%),linear-gradient(180deg,#050816 0%,#0b132b 58%,#060914 100%)}
+    .hud-grid{position:fixed;inset:0;z-index:-1;opacity:.22;background-image:linear-gradient(rgba(78,168,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(78,168,255,.22) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(circle at 50% 35%,#000 35%,transparent 85%)}
+    .wrap{max-width:560px;margin:auto;border:1px solid rgba(99,179,255,.45);border-radius:22px;padding:16px;background:rgba(9,16,38,.78);backdrop-filter:blur(10px);box-shadow:0 0 32px rgba(46,125,255,.22)}
+    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(99,179,255,.25);padding-bottom:10px}
+    .title{margin:0;font-size:18px;letter-spacing:1.4px;text-transform:uppercase;color:#8fd3ff}
+    .chip{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,110,199,.5);color:#ffb3e2;background:rgba(255,110,199,.12)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .stat{border:1px solid rgba(99,179,255,.28);border-radius:12px;padding:8px 10px;background:rgba(13,25,58,.65)}
+    .stat small{display:block;font-size:10px;color:#7fb3e6;letter-spacing:.8px}
+    .stat b{font-size:13px;color:#fff}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+    button.pill{border:1px solid rgba(99,179,255,.35);padding:8px 13px;border-radius:999px;background:rgba(15,29,66,.85);color:#cfe9ff;font-size:13px}
+    button.pill.active{background:linear-gradient(90deg,#ff3b9a,#7b5cff);border-color:transparent;color:#fff;font-weight:600}
+    label{display:block;font-size:11px;color:#8cc8ff;margin-top:10px;letter-spacing:.6px}
+    input,textarea,select{width:100%;margin-top:6px;background:rgba(5,11,27,.88);color:#eef6ff;border:1px solid rgba(99,179,255,.35);border-radius:12px;padding:10px;font-size:14px}
+    .btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff3b9a,#5b8cff);color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+    .btn-sec{width:100%;margin-top:8px;padding:10px;border:1px solid rgba(99,179,255,.4);border-radius:12px;background:rgba(12,24,54,.85);color:#bfe2ff;font-size:13px}
+    .log{margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.5;background:rgba(4,9,22,.9);border:1px solid rgba(99,179,255,.28);padding:12px;border-radius:12px;min-height:74px}
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2 style="margin:0 0 6px">Sara AI</h2>
+  <div class="hud-bg"></div>
+  <div class="hud-grid"></div>
+  <div class="wrap">
+    <div class="top">
+      <h2 class="title">Sara AI // HUD</h2>
+      <span class="chip" id="hudStatus">ONLINE</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>CORE</small><b>GEMINI 2.5</b></div>
+      <div class="stat"><small>VOICE</small><b id="voiceTag">SOFT ELLI</b></div>
+      <div class="stat"><small>LINK</small><b>RENDER LIVE</b></div>
+    </div>
     <div class="row">
       <button class="pill active" data-mode="smart">Smart Reply</button>
       <button class="pill" data-mode="voice">Voice Reply</button>
       <button class="pill" data-mode="qa">Q&A</button>
     </div>
-
-    <label style="font-size:12px;color:#cbb9df">Voice Code / Preset (ElevenLabs)</label>
+    <label>VOICE CODE / PRESET (ELEVENLABS)</label>
     <select id="voicePreset">
-      <option value="21m00Tcm4TlvDq8ikWAM">Soft Rachel (default)</option>
+      <option value="Ms9OTvWb99V6DwRHZn6q" selected>Soft Elli (Custom)</option>
+      <option value="21m00Tcm4TlvDq8ikWAM">Soft Rachel</option>
       <option value="EXAVITQu4vr4xnSDxMaL">Soft Bella</option>
-      <option value="MF3mGyEYCl7XYWbV9V6O">Soft Elli</option>
       <option value="custom">Custom Voice ID...</option>
     </select>
-    <input id="customVoiceId" placeholder="Voice ID paste karo (agar Custom chuna ho)">
+    <input id="customVoiceId" value="Ms9OTvWb99V6DwRHZn6q" placeholder="Voice ID paste karo">
     <button class="btn-sec" id="loadVoices">Load My ElevenLabs Voices</button>
-
     <textarea id="input" rows="3" placeholder="Message likho..."></textarea>
     <button class="btn" id="send">Send to Sara</button>
     <button class="btn-sec" id="speakOnly">Sirf Soft Voice me Suno</button>
-    <div class="log" id="log">Ready.</div>
+    <div class="log" id="log">Ready. Render Environment me GEMINI_API_KEY aur ELEVENLABS_API_KEY set rakho.</div>
   </div>
   <script>
     let mode = "smart";
     const log = document.getElementById("log");
     const preset = document.getElementById("voicePreset");
     const customVoice = document.getElementById("customVoiceId");
+    const voiceTag = document.getElementById("voiceTag");
+    const hudStatus = document.getElementById("hudStatus");
+
+    function syncVoiceLabel() {
+      const txt = preset.options[preset.selectedIndex]?.text || "CUSTOM";
+      voiceTag.textContent = txt.split("(")[0].trim().toUpperCase();
+    }
+    preset.onchange = () => {
+      if (preset.value !== "custom") customVoice.value = preset.value;
+      syncVoiceLabel();
+    };
+    syncVoiceLabel();
 
     document.querySelectorAll("button.pill").forEach(b => {
       b.onclick = () => {
@@ -59,11 +90,13 @@
 
     async function speak(text) {
       const voiceId = getVoiceId();
+      hudStatus.textContent = "SPEAKING";
       const r = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, voiceId })
       });
+      hudStatus.textContent = "ONLINE";
       if (!r.ok) {
         const err = await r.json().catch(() => ({}));
         log.textContent += "\n[TTS Error] " + (err.error || r.status);
@@ -73,16 +106,19 @@
     }
 
     document.getElementById("loadVoices").onclick = async () => {
-      log.textContent = "Voices load ho rahi hain...";
+      hudStatus.textContent = "SYNCING";
       const r = await fetch("/api/voices");
       const j = await r.json();
+      hudStatus.textContent = "ONLINE";
       if (!j.voices) return (log.textContent = j.error || "Voices load nahi hui");
       preset.innerHTML = j.voices.map(v => `<option value="${v.id}">${v.name} (${v.id})</option>`).join("") + `<option value="custom">Custom Voice ID...</option>`;
+      syncVoiceLabel();
       log.textContent = `${j.voices.length} voices loaded.`;
     };
 
     document.getElementById("send").onclick = async () => {
       const prompt = document.getElementById("input").value.trim() || "Hi Sara";
+      hudStatus.textContent = "THINKING";
       log.textContent = "Sara soch rahi hai...";
       const r = await fetch("/api/chat", {
         method: "POST",
@@ -90,6 +126,7 @@
         body: JSON.stringify({ mode, prompt })
       });
       const j = await r.json();
+      hudStatus.textContent = "ONLINE";
       log.textContent = j.reply || "No reply";
       if (mode === "voice" && j.reply) speak(j.reply);
     };
