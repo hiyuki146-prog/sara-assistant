@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sara AI</title>
+  <style>
+    body{font-family:sans-serif;background:#0f1220;color:#fff;margin:0;padding:16px}
+    .box{max-width:640px;margin:auto;background:#191e34;padding:18px;border-radius:14px}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    button.pill{border:0;padding:8px 14px;border-radius:999px;background:#2a3256;color:#fff;font-size:13px;cursor:pointer}
+    button.pill.active{background:#5b6cff}
+    .panel{background:#121628;padding:14px;border-radius:12px;min-height:180px}
+    textarea,input{width:100%;box-sizing:border-box;background:#0b0e1a;color:#fff;border:1px solid #2e3866;border-radius:10px;padding:10px;margin-top:8px}
+    .send{margin-top:10px;background:#5b6cff;color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer}
+    .log{margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Sara AI Assistant</h2>
+    <div class="tabs" id="tabs">
+      <button class="pill active" data-mode="smart">Smart Reply</button>
+      <button class="pill" data-mode="voice">Live Voice</button>
+      <button class="pill" data-mode="image">Image Gen</button>
+      <button class="pill" data-mode="qa">Q&A Solver</button>
+      <button class="pill" data-mode="tts">ElevenLabs</button>
+    </div>
+    <div class="panel">
+      <div id="desc">Smart Reply mode: message paste karo, Sara reply draft karegi.</div>
+      <textarea id="input" rows="3" placeholder="Yahan likho..."></textarea>
+      <button class="send" id="run">Run Sara</button>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+  <script>
+    let mode = "smart";
+    const desc = {
+      smart: "Smart Reply mode: message paste karo, Sara reply draft karegi.",
+      voice: "Live Voice mode: mic button ya text se baat + browser voice test.",
+      image: "Image Gen mode: prompt likho (Render backend connect hone par image aayegi).",
+      qa: "Q&A Solver mode: step-by-step question solve.",
+      tts: "ElevenLabs mode: text daalo, /api/tts endpoint se human voice chalegi."
+    };
+    document.querySelectorAll("button.pill").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("button.pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("desc").textContent = desc[mode];
+        document.getElementById("log").textContent = "Mode switched to: " + btn.textContent;
+      };
+    });
+    document.getElementById("run").onclick = async () => {
+      const val = document.getElementById("input").value.trim() || "Hello Sara";
+      const log = document.getElementById("log");
+      if (mode === "tts" && "speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(val);
+        speechSynthesis.speak(u);
+        log.textContent = "Browser fallback voice playing (ElevenLabs key Render me add karni hogi): " + val;
+        return;
+      }
+      log.textContent = "[" + mode.toUpperCase() + "] Ready: " + val + "\nBackend API abhi Render se connect hona baaki hai.";
+    };
+  </script>
+</body>
+</html>
