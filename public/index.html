@@ -4,80 +4,99 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sara AI</title>
   <style>
-    body{font-family:sans-serif;background:#0f1220;color:#fff;margin:0;padding:16px}
-    .box{max-width:640px;margin:auto;background:#191e34;padding:18px;border-radius:14px}
-    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-    button.pill{border:0;padding:8px 14px;border-radius:999px;background:#2a3256;color:#fff;font-size:13px}
-    button.pill.active{background:#5b6cff}
-    .panel{background:#121628;padding:14px;border-radius:12px;min-height:200px}
-    textarea{width:100%;box-sizing:border-box;background:#0b0e1a;color:#fff;border:1px solid #2e3866;border-radius:10px;padding:10px;margin-top:8px}
-    .send{margin-top:10px;background:#5b6cff;color:#fff;border:0;padding:10px 16px;border-radius:10px}
-    .log{margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.45}
-    img{max-width:100%;border-radius:10px;margin-top:10px}
+    body{margin:0;font-family:sans-serif;background:#09070d;color:#fff;padding:16px}
+    .card{max-width:540px;margin:auto;background:#17121f;border:1px solid #2b2038;border-radius:22px;padding:18px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+    button.pill{border:0;padding:8px 13px;border-radius:999px;background:#261d34;color:#fff;font-size:13px}
+    button.pill.active{background:#e146a8}
+    input,textarea,select{width:100%;box-sizing:border-box;background:#0e0b14;color:#fff;border:1px solid #322742;border-radius:12px;padding:10px;margin-top:8px}
+    .btn{width:100%;margin-top:10px;padding:12px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff3b9a,#c94bff);color:#fff;font-size:15px;font-weight:600}
+    .btn-sec{width:100%;margin-top:8px;padding:10px;border:1px solid #322742;border-radius:12px;background:#120e19;color:#e6d9f5;font-size:13px}
+    .log{margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.45;background:#100c17;padding:12px;border-radius:12px}
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Sara AI Assistant</h2>
-    <div class="tabs">
+  <div class="card">
+    <h2 style="margin:0 0 6px">Sara AI</h2>
+    <div class="row">
       <button class="pill active" data-mode="smart">Smart Reply</button>
-      <button class="pill" data-mode="voice">Live Voice</button>
-      <button class="pill" data-mode="image">Image Gen</button>
-      <button class="pill" data-mode="qa">Q&A Solver</button>
-      <button class="pill" data-mode="tts">ElevenLabs</button>
+      <button class="pill" data-mode="voice">Voice Reply</button>
+      <button class="pill" data-mode="qa">Q&A</button>
     </div>
-    <div class="panel">
-      <div id="desc">Smart Reply mode: message paste karo, Sara reply draft karegi.</div>
-      <textarea id="input" rows="3" placeholder="Yahan likho..."></textarea>
-      <button class="send" id="run">Run Sara</button>
-      <div class="log" id="log"></div>
-      <div id="media"></div>
-    </div>
+
+    <label style="font-size:12px;color:#cbb9df">Voice Code / Preset (ElevenLabs)</label>
+    <select id="voicePreset">
+      <option value="21m00Tcm4TlvDq8ikWAM">Soft Rachel (default)</option>
+      <option value="EXAVITQu4vr4xnSDxMaL">Soft Bella</option>
+      <option value="MF3mGyEYCl7XYWbV9V6O">Soft Elli</option>
+      <option value="custom">Custom Voice ID...</option>
+    </select>
+    <input id="customVoiceId" placeholder="Voice ID paste karo (agar Custom chuna ho)">
+    <button class="btn-sec" id="loadVoices">Load My ElevenLabs Voices</button>
+
+    <textarea id="input" rows="3" placeholder="Message likho..."></textarea>
+    <button class="btn" id="send">Send to Sara</button>
+    <button class="btn-sec" id="speakOnly">Sirf Soft Voice me Suno</button>
+    <div class="log" id="log">Ready.</div>
   </div>
   <script>
     let mode = "smart";
-    const desc = {
-      smart: "Smart Reply mode: message paste karo, Sara reply draft karegi.",
-      voice: "Live Voice mode: mic se bolo, Sara reply + ElevenLabs voice degi.",
-      image: "Image Gen mode: prompt likho, Sara image generate karegi.",
-      qa: "Q&A Solver mode: step-by-step question solve.",
-      tts: "ElevenLabs mode: text daalo, human voice bajegi."
-    };
-    document.querySelectorAll("button.pill").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("button.pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        mode = btn.dataset.mode;
-        document.getElementById("desc").textContent = desc[mode];
+    const log = document.getElementById("log");
+    const preset = document.getElementById("voicePreset");
+    const customVoice = document.getElementById("customVoiceId");
+
+    document.querySelectorAll("button.pill").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("button.pill").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        mode = b.dataset.mode;
       };
     });
-    async function speak(text) {
-      const r = await fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text}) });
-      if (r.ok) {
-        const blob = await r.blob();
-        new Audio(URL.createObjectURL(blob)).play();
-      } else if ("speechSynthesis" in window) {
-        speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-      }
+
+    function getVoiceId() {
+      return preset.value === "custom" ? customVoice.value.trim() : preset.value;
     }
-    document.getElementById("run").onclick = async () => {
-      const val = document.getElementById("input").value.trim() || "Hello Sara";
-      const log = document.getElementById("log");
-      const media = document.getElementById("media");
-      media.innerHTML = "";
-      log.textContent = "Soch rahi hoon...";
-      if (mode === "image") {
-        const r = await fetch("/api/image", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({prompt:val}) });
-        const j = await r.json();
-        if (j.b64) { media.innerHTML = `<img src="data:image/png;base64,${j.b64}">`; log.textContent = "Image ready!"; }
-        else log.textContent = j.error || "Image error";
+
+    async function speak(text) {
+      const voiceId = getVoiceId();
+      const r = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voiceId })
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        log.textContent += "\n[TTS Error] " + (err.error || r.status);
         return;
       }
-      if (mode === "tts") { log.textContent = "Voice play ho rahi hai..."; return speak(val); }
-      const r = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode, prompt:val}) });
+      new Audio(URL.createObjectURL(await r.blob())).play();
+    }
+
+    document.getElementById("loadVoices").onclick = async () => {
+      log.textContent = "Voices load ho rahi hain...";
+      const r = await fetch("/api/voices");
+      const j = await r.json();
+      if (!j.voices) return (log.textContent = j.error || "Voices load nahi hui");
+      preset.innerHTML = j.voices.map(v => `<option value="${v.id}">${v.name} (${v.id})</option>`).join("") + `<option value="custom">Custom Voice ID...</option>`;
+      log.textContent = `${j.voices.length} voices loaded.`;
+    };
+
+    document.getElementById("send").onclick = async () => {
+      const prompt = document.getElementById("input").value.trim() || "Hi Sara";
+      log.textContent = "Sara soch rahi hai...";
+      const r = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, prompt })
+      });
       const j = await r.json();
       log.textContent = j.reply || "No reply";
       if (mode === "voice" && j.reply) speak(j.reply);
+    };
+
+    document.getElementById("speakOnly").onclick = () => {
+      const text = document.getElementById("input").value.trim() || log.textContent;
+      speak(text);
     };
   </script>
 </body>
